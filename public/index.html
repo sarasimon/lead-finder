@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>리드파인더 — B2B 영업 자동화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A0F1E; --navy2:#0F1628; --navy3:#162040;
+  --gold:#C9A84C; --gold-lt:#E8C96B; --gold-dk:#8A6520;
+  --gp:rgba(201,168,76,.12); --gg:rgba(201,168,76,.25); --gb:rgba(201,168,76,.3); --gbh:rgba(201,168,76,.65);
+  --w100:rgba(255,255,255,1); --w85:rgba(255,255,255,.85); --w65:rgba(255,255,255,.65);
+  --w45:rgba(255,255,255,.45); --w25:rgba(255,255,255,.25); --w10:rgba(255,255,255,.10); --w05:rgba(255,255,255,.05);
+  --font-serif:'Noto Serif KR',Georgia,serif;
+  --font:'Noto Sans KR',-apple-system,'Segoe UI',sans-serif;
+  --r:8px; --r2:12px; --r3:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:15px;scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--navy);color:var(--w85);min-height:100vh;overflow-x:hidden;}
+
+/* ── Stars ── */
+#stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+/* ── Nav ── */
+.nav{background:rgba(8,12,24,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,.2);position:sticky;top:0;z-index:100;}
+.nav-in{max-width:1080px;margin:0 auto;padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,#D4B055,#8A6520);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 14px rgba(201,168,76,.45);}
+.brand-icon svg{width:22px;height:22px;}
+.brand-name{font-family:var(--font-serif);font-size:1.05rem;font-weight:700;color:var(--gold-lt);line-height:1;letter-spacing:.03em;}
+.brand-sub{font-size:.67rem;color:var(--w45);line-height:1;margin-top:2px;letter-spacing:.06em;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.nav-tag{padding:.3rem .85rem;border-radius:20px;background:var(--gp);border:1px solid var(--gb);color:var(--gold);font-size:.72rem;font-weight:600;letter-spacing:.04em;}
+
+/* ── Hero ── */
+.hero{position:relative;z-index:1;background:linear-gradient(180deg,#0A0F1E 0%,#0D1528 50%,#080D1A 100%);padding:52px 24px 0;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:5%;left:50%;transform:translateX(-50%);width:900px;height:280px;background:radial-gradient(ellipse,rgba(201,168,76,.055) 0%,transparent 70%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.18) 20%,rgba(201,168,76,.45) 50%,rgba(201,168,76,.18) 80%,transparent);}
+.hero-container{max-width:1080px;margin:0 auto;position:relative;z-index:2;}
+
+/* Hero Title */
+.hero-title{text-align:center;margin-bottom:10px;}
+.hero-title h1{font-family:var(--font-serif);font-size:2.1rem;font-weight:700;color:var(--w100);letter-spacing:.02em;line-height:1.3;}
+.hero-title h1 em{color:var(--gold-lt);font-style:normal;}
+.hero-title p{font-size:.88rem;color:var(--w45);letter-spacing:.05em;margin-top:6px;}
+.hero-deco{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 28px;}
+.deco-line{height:1px;width:70px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.55));}
+.deco-line.rev{background:linear-gradient(90deg,rgba(201,168,76,.55),transparent);}
+.deco-gem{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 10px rgba(201,168,76,.7);}
+
+/* Search glass card */
+.search-glass{background:rgba(255,255,255,.04);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(201,168,76,.22);border-radius:var(--r3);padding:28px 28px 22px;box-shadow:0 8px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);}
+.search-glass::before{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.2),transparent);margin-bottom:20px;}
+.search-hd h2{font-size:.98rem;font-weight:600;color:var(--w85);margin-bottom:3px;}
+.search-hd p{font-size:.79rem;color:var(--w45);}
+
+/* Fields */
+.field-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:18px;}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+.field-label{font-size:.68rem;font-weight:700;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;opacity:.8;}
+.field-select-wrap{position:relative;}
+.field-select-wrap select,.field-input{
+  height:42px;padding:0 36px 0 14px;border:1.5px solid rgba(201,168,76,.25);border-radius:var(--r2);
+  font-size:.88rem;font-family:var(--font);color:var(--w85);background:rgba(255,255,255,.05);
+  appearance:none;-webkit-appearance:none;cursor:pointer;
+  transition:border-color .2s,box-shadow .2s,background .2s;outline:none;width:100%;
+}
+.field-select-wrap select:focus,.field-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.18);background:rgba(201,168,76,.06);}
+.field-select-wrap select:disabled{opacity:.35;cursor:default;}
+.field-select-wrap select option{background:#0F1628;color:var(--w85);}
+.field-input{padding:0 14px;cursor:text;}
+.field-input::placeholder{color:var(--w25);}
+.sel-arr{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--gold);font-size:.68rem;opacity:.7;}
+.fg-sido .field-select-wrap{width:130px;}
+.fg-sigu .field-select-wrap{width:148px;}
+.fg-dong .field-select-wrap{width:148px;}
+.fg-cat .field-select-wrap{width:158px;}
+.fg-custom .field-input{width:280px;}
+
+/* Gold search button */
+.btn-search{
+  height:42px;padding:0 26px;
+  background:linear-gradient(135deg,#D4B055 0%,#C9A84C 45%,#A07830 100%);
+  color:#0A0F1E;border:none;border-radius:var(--r2);
+  font-size:.9rem;font-family:var(--font);font-weight:700;cursor:pointer;
+  transition:transform .18s,box-shadow .18s;white-space:nowrap;align-self:flex-end;
+  letter-spacing:.03em;box-shadow:0 4px 18px rgba(201,168,76,.38);
+  position:relative;overflow:hidden;
+}
+.btn-search::before{content:'';position:absolute;top:0;left:-100%;width:60px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transition:left .45s;}
+.btn-search:hover:not(:disabled)::before{left:160%;}
+.btn-search:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 26px rgba(201,168,76,.55);}
+.btn-search:active:not(:disabled){transform:translateY(0);}
+.btn-search:disabled{background:linear-gradient(135deg,#3a2e10,#271f0a);color:rgba(201,168,76,.35);cursor:not-allowed;box-shadow:none;}
+.mode-link{margin-top:12px;font-size:.77rem;color:var(--gold);opacity:.65;cursor:pointer;background:none;border:none;padding:0;font-family:var(--font);display:inline-flex;align-items:center;gap:5px;transition:opacity .15s;}
+.mode-link:hover{opacity:1;text-decoration:underline;}
+
+/* ── Seoul Skyline ── */
+.skyline-wrap{margin-top:40px;height:190px;position:relative;overflow:hidden;}
+.skyline-svg{width:100%;height:100%;display:block;}
+.skyline-fog-top{position:absolute;top:0;left:0;right:0;height:50px;background:linear-gradient(180deg,#0D1528 0%,transparent 100%);}
+.skyline-fog-bot{position:absolute;bottom:0;left:0;right:0;height:20px;background:linear-gradient(0deg,#080D1A 0%,transparent 100%);}
+
+/* ── Results ── */
+.results-wrap{position:relative;z-index:1;padding:28px 24px 80px;background:var(--navy);}
+.container{max-width:1080px;margin:0 auto;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;padding:13px 18px;background:rgba(255,255,255,.03);border:1px solid rgba(201,168,76,.12);border-radius:var(--r2);}
+.rc{font-size:.84rem;color:var(--w65);}
+.rc strong{color:var(--w100);font-weight:600;}
+.rc-kw{margin-left:8px;padding:.2rem .65rem;background:var(--gp);border:1px solid var(--gb);color:var(--gold-lt);border-radius:20px;font-size:.72rem;font-weight:600;}
+.btn-csv{display:inline-flex;align-items:center;gap:7px;padding:0 16px;height:36px;border:1.5px solid rgba(201,168,76,.3);border-radius:var(--r2);background:rgba(201,168,76,.05);color:var(--gold);font-size:.8rem;font-family:var(--font);font-weight:600;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.btn-csv:hover{border-color:var(--gold);background:var(--gp);box-shadow:0 0 14px rgba(201,168,76,.2);}
+
+/* ── Cards ── */
+.card-list{display:flex;flex-direction:column;gap:10px;}
+.card{
+  background:rgba(255,255,255,.04);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-radius:var(--r3);border:1px solid rgba(201,168,76,.13);
+  box-shadow:0 4px 24px rgba(0,0,0,.35);
+  padding:20px 22px;
+  transition:border-color .28s,box-shadow .28s,transform .22s;
+  position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.12),transparent);}
+.card:hover{border-color:rgba(201,168,76,.55);box-shadow:0 8px 36px rgba(0,0,0,.45),0 0 22px rgba(201,168,76,.13);transform:translateY(-2px);}
+
+/* Animated gold border sweep on hover */
+.card-glow{position:absolute;inset:-1px;border-radius:var(--r3);background:conic-gradient(from 0deg,transparent 0deg,rgba(201,168,76,.35) 60deg,transparent 120deg);opacity:0;transition:opacity .3s;pointer-events:none;z-index:-1;animation:none;}
+.card:hover .card-glow{opacity:1;animation:border-spin 2.5s linear infinite;}
+@keyframes border-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.card-top{display:flex;align-items:flex-start;gap:16px;}
+.card-num{width:32px;height:32px;background:linear-gradient(135deg,#D4B055,#A07830);color:#0A0F1E;font-size:.75rem;font-weight:700;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;box-shadow:0 2px 10px rgba(201,168,76,.42);}
+.card-body{flex:1;min-width:0;}
+.card-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.place-name{font-size:1rem;font-weight:700;color:var(--w100);line-height:1.35;letter-spacing:-.01em;}
+.cat-badge{display:inline-block;padding:.22rem .7rem;border-radius:20px;font-size:.7rem;font-weight:600;background:var(--gp);border:1px solid rgba(201,168,76,.28);color:var(--gold-lt);white-space:nowrap;flex-shrink:0;}
+.rating-block{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.stars{color:var(--gold-lt);font-size:.8rem;letter-spacing:-.5px;}
+.r-score{font-size:.82rem;font-weight:700;color:var(--w100);}
+.r-cnt{font-size:.77rem;color:var(--w45);}
+.r-loading{font-size:.77rem;color:var(--w25);animation:bk 1.3s infinite;}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.3}}
+.card-info{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;}
+.card-info-row{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--w65);}
+.info-ico{width:13px;height:13px;flex-shrink:0;color:rgba(201,168,76,.5);}
+.card-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(201,168,76,.1),transparent);margin:14px 0;}
+.card-actions{display:flex;gap:7px;flex-wrap:wrap;}
+.btn-act{display:inline-flex;align-items:center;gap:5px;padding:0 13px;height:32px;border-radius:20px;font-size:.76rem;font-family:var(--font);font-weight:600;cursor:pointer;border:1.5px solid;transition:all .18s;text-decoration:none;white-space:nowrap;}
+.btn-outline{background:transparent;color:var(--gold);border-color:rgba(201,168,76,.3);}
+.btn-outline:hover{border-color:var(--gold);background:var(--gp);box-shadow:0 0 12px rgba(201,168,76,.2);}
+.btn-ghost{background:transparent;color:var(--w65);border-color:rgba(255,255,255,.15);}
+.btn-ghost:hover{background:rgba(255,255,255,.07);border-color:var(--w25);color:var(--w85);}
+.btn-save-act{background:transparent;color:#A78BFA;border-color:rgba(167,139,250,.3);}
+.btn-save-act:hover,.btn-save-act.on{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;border-color:#7C3AED;box-shadow:0 2px 12px rgba(124,58,237,.4);}
+
+/* ── Skeleton ── */
+.sk-card{background:rgba(255,255,255,.04);border-radius:var(--r3);border:1px solid rgba(201,168,76,.07);padding:20px 22px;margin-bottom:10px;}
+.sk-line{background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(201,168,76,.09) 50%,rgba(255,255,255,.04) 75%);background-size:200% 100%;animation:sh 1.5s infinite;border-radius:4px;}
+@keyframes sh{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ── Pagination ── */
+.pagi{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:24px;flex-wrap:wrap;}
+.pnum{width:36px;height:36px;border-radius:var(--r);border:1.5px solid rgba(201,168,76,.2);background:rgba(255,255,255,.03);cursor:pointer;font-size:.84rem;font-family:var(--font);font-weight:500;color:var(--w65);transition:all .18s;}
+.pnum:hover:not(.on){border-color:var(--gold);color:var(--gold-lt);background:var(--gp);}
+.pnum.on{background:linear-gradient(135deg,#D4B055,#A07830);border-color:transparent;color:#0A0F1E;font-weight:700;box-shadow:0 2px 12px rgba(201,168,76,.42);}
+.pnav{padding:0 16px;height:36px;border-radius:var(--r);border:1.5px solid rgba(201,168,76,.2);background:rgba(255,255,255,.03);cursor:pointer;font-size:.8rem;font-family:var(--font);font-weight:600;color:var(--w65);transition:all .18s;}
+.pnav:hover:not(:disabled){border-color:var(--gold);color:var(--gold);background:var(--gp);}
+.pnav:disabled{opacity:.22;cursor:default;}
+
+/* ── Empty / Error ── */
+.empty-state{text-align:center;padding:72px 24px;color:var(--w45);}
+.empty-icon{width:64px;height:64px;margin:0 auto 16px;background:rgba(201,168,76,.07);border:1px solid rgba(201,168,76,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.empty-icon svg{width:28px;height:28px;stroke:var(--gold);opacity:.65;}
+.empty-state h3{font-size:1rem;font-weight:600;color:var(--w65);margin-bottom:8px;}
+.empty-state p{font-size:.84rem;line-height:1.7;}
+.err-card{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:var(--r2);padding:18px 20px;color:#FCA5A5;font-size:.84rem;line-height:1.7;}
+.err-card b{display:block;margin-bottom:4px;font-size:.9rem;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:90px;right:20px;background:rgba(12,18,34,.95);border:1px solid rgba(201,168,76,.3);color:var(--w85);padding:12px 18px;border-radius:var(--r2);font-size:.84rem;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(201,168,76,.1);opacity:0;transform:translateY(8px);transition:all .25s;z-index:300;pointer-events:none;backdrop-filter:blur(14px);}
+.toast.on{opacity:1;transform:translateY(0);}
+
+/* ── Sales Bar ── */
+.sbar{position:fixed;bottom:0;left:0;right:0;background:rgba(8,12,24,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(201,168,76,.25);color:var(--w85);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:200;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -4px 24px rgba(0,0,0,.45);}
+.sbar.on{transform:translateY(0);}
+.sbar-info{font-size:.86rem;font-weight:500;display:flex;align-items:center;gap:8px;}
+.sbar-cnt{font-size:1rem;font-weight:700;color:var(--gold-lt);}
+.sbar-actions{display:flex;gap:8px;}
+.sbar-btn{height:32px;padding:0 16px;border-radius:20px;font-size:.78rem;font-family:var(--font);font-weight:600;cursor:pointer;border:1.5px solid;transition:all .18s;}
+.sbar-csv{background:linear-gradient(135deg,#D4B055,#A07830);color:#0A0F1E;border-color:transparent;box-shadow:0 2px 10px rgba(201,168,76,.32);}
+.sbar-csv:hover{box-shadow:0 4px 18px rgba(201,168,76,.52);transform:translateY(-1px);}
+.sbar-clr{background:transparent;color:var(--w45);border-color:rgba(255,255,255,.15);}
+.sbar-clr:hover{color:#FCA5A5;border-color:rgba(239,68,68,.4);}
+
+@media(max-width:680px){
+  .nav-right{display:none;}
+  .field-row{flex-direction:column;}
+  .fg-sido .field-select-wrap,.fg-sigu .field-select-wrap,.fg-dong .field-select-wrap,.fg-cat .field-select-wrap,.fg-custom .field-input{width:100%;}
+  .btn-search{width:100%;}
+  .card-head-row{flex-direction:column;}
+  .hero-title h1{font-size:1.55rem;}
+  .hero{padding:36px 16px 0;}
+  .search-glass{padding:20px 16px 18px;}
+  .skyline-wrap{height:130px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="toast" id="toast"></div>
+
+<!-- ── Nav ── -->
+<nav class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0A0F1E" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">리드파인더</div>
+        <div class="brand-sub">B2B SALES AUTOMATION</div>
+      </div>
+    </a>
+    <div class="nav-right">
+      <span class="nav-tag">카카오맵 데이터</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="hero-container">
+    <div class="hero-title">
+      <h1>프리미엄 <em>영업 리드</em> 발굴</h1>
+      <p>지역 · 업종으로 업체를 탐색하고 즉시 영업 리스트를 구성하세요</p>
+    </div>
+    <div class="hero-deco">
+      <div class="deco-line"></div>
+      <div class="deco-gem"></div>
+      <div class="deco-line rev"></div>
+    </div>
+
+    <!-- Search glass card -->
+    <div class="search-glass">
+      <div class="search-hd">
+        <h2>업체 검색</h2>
+        <p>지역과 업종을 선택하면 카카오맵 데이터 기반으로 업체를 검색합니다</p>
+      </div>
+
+      <!-- Dropdown mode -->
+      <div id="dd-mode">
+        <div class="field-row">
+          <div class="field-group fg-sido">
+            <span class="field-label">광역시 · 도</span>
+            <div class="field-select-wrap">
+              <select id="sel1" onchange="onSido()">
+                <option value="">선택</option>
+                <option>서울</option><option>경기도</option><option>인천</option>
+                <option>부산</option><option>대구</option><option>대전</option>
+                <option>광주</option><option>울산</option><option>세종</option>
+                <option>강원도</option><option>충청북도</option><option>충청남도</option>
+                <option>전라북도</option><option>전라남도</option>
+                <option>경상북도</option><option>경상남도</option><option>제주도</option>
+              </select><span class="sel-arr">▾</span>
+            </div>
+          </div>
+          <div class="field-group fg-sigu">
+            <span class="field-label">시 · 구 · 군</span>
+            <div class="field-select-wrap">
+              <select id="sel2" onchange="onSigu()" disabled>
+                <option value="">선택</option>
+              </select><span class="sel-arr">▾</span>
+            </div>
+          </div>
+          <div class="field-group fg-dong">
+            <span class="field-label">동 · 읍 · 면 <span style="font-weight:400;opacity:.5">(선택)</span></span>
+            <div class="field-select-wrap">
+              <select id="sel3" disabled>
+                <option value="">선택</option>
+              </select><span class="sel-arr">▾</span>
+            </div>
+          </div>
+          <div class="field-group fg-cat">
+            <span class="field-label">업종</span>
+            <div class="field-select-wrap">
+              <select id="sel-cat" onchange="onCat(this.value)">
+                <option value="">선택</option>
+                <option value="카페">☕ 카페</option>
+                <option value="미용실">✂️ 미용실 / 네일</option>
+                <option value="음식점">🍽️ 음식점</option>
+                <option value="병원">🏥 병원 / 의원</option>
+                <option value="학원">🏫 학원 / 교육</option>
+                <option value="부동산">🏠 부동산</option>
+                <option value="자동차 정비">🚗 자동차 정비</option>
+                <option value="인테리어">🛋️ 인테리어</option>
+                <option value="헬스장">💪 헬스 / 필라테스</option>
+                <option value="__c__">✏️ 직접 입력</option>
+              </select><span class="sel-arr">▾</span>
+            </div>
+            <input id="inp-cat" class="field-input" type="text" placeholder="업종 직접 입력" style="display:none;margin-top:6px;width:158px;">
+          </div>
+          <button class="btn-search" id="btn-go">검색하기</button>
+        </div>
+        <button class="mode-link" onclick="toCustom()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          직접 입력으로 전환
+        </button>
+      </div>
+
+      <!-- Custom mode -->
+      <div id="custom-mode" style="display:none">
+        <div class="field-row">
+          <div class="field-group fg-custom">
+            <span class="field-label">지역 직접 입력</span>
+            <input id="inp-region" class="field-input" type="text" list="dl-region" autocomplete="off" placeholder="예: 강남구 역삼동, 하남시 덕풍동">
+            <datalist id="dl-region"></datalist>
+          </div>
+          <div class="field-group fg-cat">
+            <span class="field-label">업종</span>
+            <div class="field-select-wrap">
+              <select id="sel-cat2" onchange="onCat2(this.value)">
+                <option value="">선택</option>
+                <option value="카페">☕ 카페</option>
+                <option value="미용실">✂️ 미용실 / 네일</option>
+                <option value="음식점">🍽️ 음식점</option>
+                <option value="병원">🏥 병원 / 의원</option>
+                <option value="학원">🏫 학원 / 교육</option>
+                <option value="부동산">🏠 부동산</option>
+                <option value="자동차 정비">🚗 자동차 정비</option>
+                <option value="인테리어">🛋️ 인테리어</option>
+                <option value="헬스장">💪 헬스 / 필라테스</option>
+                <option value="__c__">✏️ 직접 입력</option>
+              </select><span class="sel-arr">▾</span>
+            </div>
+            <input id="inp-cat2" class="field-input" type="text" placeholder="업종 직접 입력" style="display:none;margin-top:6px;width:158px;">
+          </div>
+          <button class="btn-search" id="btn-go2" onclick="search()">검색하기</button>
+        </div>
+        <button class="mode-link" onclick="toDropdown()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          드롭다운으로 전환
+        </button>
+      </div>
+    </div><!-- /search-glass -->
+
+    <!-- Seoul Night Skyline SVG -->
+    <div class="skyline-wrap">
+      <svg class="skyline-svg" viewBox="0 0 1440 190" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+        <!-- Horizon glow -->
+        <defs>
+          <radialGradient id="hglow" cx="50%" cy="100%" r="60%">
+            <stop offset="0%" stop-color="rgba(201,168,76,0.07)"/>
+            <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+          </radialGradient>
+          <linearGradient id="river" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06091A"/>
+            <stop offset="100%" stop-color="#040710"/>
+          </linearGradient>
+          <filter id="glow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+
+        <!-- Han River -->
+        <rect x="0" y="162" width="1440" height="28" fill="url(#river)"/>
+        <rect x="0" y="162" width="1440" height="1" fill="rgba(201,168,76,0.07)"/>
+
+        <!-- Horizon atmosphere -->
+        <ellipse cx="720" cy="162" rx="720" ry="55" fill="url(#hglow)"/>
+
+        <!-- ── Far left cluster ── -->
+        <rect x="0"   y="148" width="38" height="14" fill="#0B1226"/>
+        <rect x="8"   y="140" width="22" height="8"  fill="#0B1226"/>
+        <rect x="45"  y="135" width="48" height="27" fill="#0C1328"/>
+        <rect x="52"  y="127" width="34" height="8"  fill="#0C1328"/>
+        <rect x="100" y="142" width="36" height="20" fill="#0B1226"/>
+        <rect x="106" y="135" width="24" height="7"  fill="#0B1226"/>
+        <rect x="143" y="138" width="44" height="24" fill="#0C1328"/>
+        <rect x="152" y="130" width="26" height="8"  fill="#0C1328"/>
+        <rect x="154" y="124" width="5"  height="6"  fill="#0C1328"/>
+
+        <!-- Left mid buildings -->
+        <rect x="195" y="128" width="55" height="34" fill="#0C1428"/>
+        <rect x="203" y="120" width="39" height="8"  fill="#0C1428"/>
+        <rect x="257" y="118" width="62" height="44" fill="#0C1328"/>
+        <rect x="265" y="110" width="46" height="8"  fill="#0C1328"/>
+        <rect x="267" y="104" width="8"  height="6"  fill="#0C1328"/>
+
+        <!-- 63 Building style (Yeouido) -->
+        <rect x="330" y="88"  width="42" height="74" fill="#0D1530"/>
+        <rect x="335" y="80"  width="32" height="8"  fill="#0D1530"/>
+        <rect x="339" y="72"  width="14" height="8"  fill="#0D1530"/>
+        <rect x="344" y="64"  width="4"  height="8"  fill="#0D1530"/>
+        <!-- 63 Building windows -->
+        <g fill="rgba(201,168,76,0.55)" filter="url(#glow)">
+          <rect x="335" y="92"  width="3" height="3"/><rect x="341" y="92"  width="3" height="3"/><rect x="347" y="92"  width="3" height="3"/>
+          <rect x="335" y="99"  width="3" height="3"/><rect x="347" y="99"  width="3" height="3"/>
+          <rect x="341" y="106" width="3" height="3"/><rect x="335" y="113" width="3" height="3"/><rect x="347" y="113" width="3" height="3"/>
+          <rect x="341" y="120" width="3" height="3"/><rect x="335" y="127" width="3" height="3"/><rect x="347" y="127" width="3" height="3"/>
+        </g>
+
+        <!-- IFC Seoul style (3 towers) -->
+        <rect x="384" y="100" width="32" height="62" fill="#0D1530"/>
+        <rect x="390" y="92"  width="20" height="8"  fill="#0D1530"/>
+        <rect x="420" y="94"  width="32" height="68" fill="#0C1428"/>
+        <rect x="426" y="86"  width="20" height="8"  fill="#0C1428"/>
+        <rect x="426" y="80"  width="8"  height="6"  fill="#0C1428"/>
+        <rect x="456" y="106" width="30" height="56" fill="#0D1530"/>
+        <rect x="461" y="98"  width="20" height="8"  fill="#0D1530"/>
+        <!-- IFC windows -->
+        <g fill="rgba(201,168,76,0.45)">
+          <rect x="390" y="104" width="2" height="2"/><rect x="395" y="104" width="2" height="2"/><rect x="400" y="104" width="2" height="2"/>
+          <rect x="390" y="110" width="2" height="2"/><rect x="400" y="110" width="2" height="2"/>
+          <rect x="427" y="98"  width="2" height="2"/><rect x="432" y="98"  width="2" height="2"/><rect x="437" y="98"  width="2" height="2"/>
+          <rect x="427" y="105" width="2" height="2"/><rect x="437" y="105" width="2" height="2"/>
+          <rect x="432" y="112" width="2" height="2"/>
+        </g>
+
+        <!-- Gangnam mid cluster -->
+        <rect x="496" y="112" width="52" height="50" fill="#0D1530"/>
+        <rect x="504" y="104" width="36" height="8"  fill="#0D1530"/>
+        <rect x="555" y="120" width="44" height="42" fill="#0C1328"/>
+        <rect x="562" y="112" width="30" height="8"  fill="#0C1328"/>
+        <rect x="607" y="105" width="55" height="57" fill="#0D1530"/>
+        <rect x="615" y="97"  width="39" height="8"  fill="#0D1530"/>
+        <rect x="617" y="91"  width="8"  height="6"  fill="#0D1530"/>
+        <g fill="rgba(201,168,76,0.4)">
+          <rect x="614" y="109" width="2" height="2"/><rect x="619" y="109" width="2" height="2"/><rect x="624" y="109" width="2" height="2"/>
+          <rect x="614" y="116" width="2" height="2"/><rect x="624" y="116" width="2" height="2"/>
+          <rect x="619" y="123" width="2" height="2"/>
+        </g>
+
+        <!-- ── Lotte World Tower (centrepiece) ── -->
+        <!-- Base block -->
+        <rect x="692" y="148" width="48" height="14" fill="#0E1734"/>
+        <!-- Lower body -->
+        <polygon points="692,148 740,148 733,108 699,108" fill="#0E1734"/>
+        <!-- Upper body narrowing -->
+        <polygon points="699,108 733,108 727,68 705,68"  fill="#0D1632"/>
+        <!-- Tapering spire body -->
+        <polygon points="705,68  727,68  722,38 710,38"  fill="#0C1530"/>
+        <!-- Crown spire -->
+        <polygon points="710,38  722,38  716,8"           fill="#0B1428"/>
+        <!-- Crown light -->
+        <circle cx="716" cy="7" r="3" fill="rgba(201,168,76,0.85)" filter="url(#glow)"/>
+        <circle cx="716" cy="7" r="6" fill="rgba(201,168,76,0.2)"/>
+        <!-- Lotte Tower windows -->
+        <g fill="rgba(201,168,76,0.6)" filter="url(#glow)">
+          <rect x="700" y="152" width="3" height="3"/><rect x="707" y="152" width="3" height="3"/><rect x="714" y="152" width="3" height="3"/><rect x="721" y="152" width="3" height="3"/>
+          <rect x="700" y="140" width="3" height="3"/><rect x="708" y="140" width="3" height="3"/><rect x="716" y="140" width="3" height="3"/><rect x="724" y="140" width="3" height="3"/>
+          <rect x="702" y="128" width="3" height="3"/><rect x="709" y="128" width="3" height="3"/><rect x="716" y="128" width="3" height="3"/>
+          <rect x="704" y="116" width="2" height="3"/><rect x="710" y="116" width="2" height="3"/><rect x="716" y="116" width="2" height="3"/>
+          <rect x="707" y="100" width="2" height="2"/><rect x="712" y="100" width="2" height="2"/>
+          <rect x="709" y="82"  width="2" height="2"/><rect x="713" y="82"  width="2" height="2"/>
+        </g>
+        <!-- Lotte Tower Han River reflection -->
+        <polygon points="700,163 732,163 726,175 706,175" fill="rgba(201,168,76,0.06)"/>
+
+        <!-- Trade Tower / Samsung area -->
+        <rect x="752" y="100" width="46" height="62" fill="#0D1530"/>
+        <rect x="759" y="92"  width="32" height="8"  fill="#0D1530"/>
+        <rect x="761" y="86"  width="10" height="6"  fill="#0D1530"/>
+        <rect x="806" y="114" width="42" height="48" fill="#0C1328"/>
+        <rect x="812" y="106" width="30" height="8"  fill="#0C1328"/>
+        <rect x="856" y="108" width="50" height="54" fill="#0D1530"/>
+        <rect x="863" y="100" width="36" height="8"  fill="#0D1530"/>
+        <rect x="865" y="94"  width="8"  height="6"  fill="#0D1530"/>
+        <g fill="rgba(201,168,76,0.45)">
+          <rect x="760" y="104" width="2" height="2"/><rect x="765" y="104" width="2" height="2"/><rect x="770" y="104" width="2" height="2"/>
+          <rect x="760" y="111" width="2" height="2"/><rect x="770" y="111" width="2" height="2"/>
+          <rect x="857" y="112" width="2" height="2"/><rect x="862" y="112" width="2" height="2"/><rect x="867" y="112" width="2" height="2"/>
+          <rect x="857" y="119" width="2" height="2"/><rect x="867" y="119" width="2" height="2"/>
+        </g>
+
+        <!-- Right mid cluster -->
+        <rect x="916" y="122" width="48" height="40" fill="#0C1328"/>
+        <rect x="922" y="114" width="36" height="8"  fill="#0C1328"/>
+        <rect x="972" y="116" width="44" height="46" fill="#0D1530"/>
+        <rect x="978" y="108" width="32" height="8"  fill="#0D1530"/>
+        <rect x="980" y="102" width="8"  height="6"  fill="#0D1530"/>
+        <g fill="rgba(201,168,76,0.4)">
+          <rect x="977" y="120" width="2" height="2"/><rect x="982" y="120" width="2" height="2"/><rect x="987" y="120" width="2" height="2"/>
+          <rect x="977" y="127" width="2" height="2"/><rect x="987" y="127" width="2" height="2"/>
+        </g>
+
+        <!-- ── N Seoul Tower on hill ── -->
+        <!-- Hill -->
+        <path d="M990,162 Q1060,125 1130,162 Z" fill="#0B1226"/>
+        <ellipse cx="1060" cy="162" rx="90" ry="8" fill="#0A1020"/>
+        <!-- Tower column -->
+        <rect x="1054" y="128" width="12" height="28" fill="#0D1530"/>
+        <!-- Observatory deck -->
+        <rect x="1043" y="120" width="34" height="11" rx="2" fill="#0D1530"/>
+        <rect x="1046" y="117" width="28" height="3"  fill="#0C1428"/>
+        <!-- Antenna mast -->
+        <rect x="1058" y="90"  width="4"  height="30" fill="#0C1428"/>
+        <!-- Beacon light -->
+        <circle cx="1060" cy="89" r="3.5" fill="rgba(201,168,76,0.8)" filter="url(#glow)"/>
+        <circle cx="1060" cy="89" r="7" fill="rgba(201,168,76,0.15)"/>
+        <!-- N Tower reflection on river -->
+        <rect x="1059" y="163" width="3" height="8" fill="rgba(201,168,76,0.12)"/>
+
+        <!-- Far right cluster -->
+        <rect x="1150" y="138" width="50" height="24" fill="#0C1328"/>
+        <rect x="1157" y="130" width="36" height="8"  fill="#0C1328"/>
+        <rect x="1210" y="128" width="44" height="34" fill="#0D1530"/>
+        <rect x="1216" y="120" width="32" height="8"  fill="#0D1530"/>
+        <rect x="1218" y="114" width="7"  height="6"  fill="#0D1530"/>
+        <rect x="1263" y="140" width="42" height="22" fill="#0C1328"/>
+        <rect x="1269" y="132" width="30" height="8"  fill="#0C1328"/>
+        <rect x="1313" y="145" width="48" height="17" fill="#0B1226"/>
+        <rect x="1320" y="137" width="34" height="8"  fill="#0B1226"/>
+        <rect x="1370" y="148" width="40" height="14" fill="#0C1328"/>
+        <rect x="1375" y="140" width="30" height="8"  fill="#0C1328"/>
+        <rect x="1418" y="150" width="22" height="12" fill="#0B1226"/>
+
+        <!-- Scattered window lights right cluster -->
+        <g fill="rgba(201,168,76,0.5)">
+          <rect x="1158" y="142" width="2" height="2"/><rect x="1163" y="142" width="2" height="2"/><rect x="1168" y="142" width="2" height="2"/>
+          <rect x="1216" y="132" width="2" height="2"/><rect x="1221" y="132" width="2" height="2"/>
+          <rect x="1216" y="139" width="2" height="2"/><rect x="1226" y="139" width="2" height="2"/>
+          <rect x="1270" y="144" width="2" height="2"/><rect x="1275" y="144" width="2" height="2"/>
+          <rect x="1321" y="141" width="2" height="2"/><rect x="1326" y="141" width="2" height="2"/>
+        </g>
+
+        <!-- Scattered ambient window lights (left zone) -->
+        <g fill="rgba(201,168,76,0.38)">
+          <rect x="53"  y="139" width="2" height="2"/><rect x="59"  y="139" width="2" height="2"/>
+          <rect x="108" y="138" width="2" height="2"/><rect x="114" y="143" width="2" height="2"/>
+          <rect x="147" y="142" width="2" height="2"/><rect x="153" y="135" width="2" height="2"/>
+          <rect x="200" y="132" width="2" height="2"/><rect x="206" y="132" width="2" height="2"/>
+          <rect x="259" y="122" width="2" height="2"/><rect x="265" y="122" width="2" height="2"/>
+          <rect x="498" y="116" width="2" height="2"/><rect x="504" y="116" width="2" height="2"/>
+          <rect x="557" y="124" width="2" height="2"/><rect x="563" y="130" width="2" height="2"/>
+          <rect x="808" y="118" width="2" height="2"/><rect x="814" y="118" width="2" height="2"/>
+          <rect x="918" y="126" width="2" height="2"/><rect x="924" y="126" width="2" height="2"/>
+        </g>
+      </svg>
+      <div class="skyline-fog-top"></div>
+      <div class="skyline-fog-bot"></div>
+    </div>
+  </div><!-- /hero-container -->
+</div><!-- /hero -->
+
+<!-- ── Results ── -->
+<div class="results-wrap">
+  <div class="container">
+
+    <div class="top-bar" id="top-bar" style="display:none">
+      <div class="rc" id="rc"></div>
+      <button class="btn-csv" onclick="dlCSV()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        CSV 내보내기
+      </button>
+    </div>
+
+    <div id="results">
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <h3>업체를 검색하세요</h3>
+        <p>지역과 업종을 선택하면<br>카카오맵 데이터 기반으로 업체를 검색합니다</p>
+      </div>
+    </div>
+
+    <div class="pagi" id="pagi" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ── Sales Bar ── -->
+<div class="sbar" id="sbar">
+  <div class="sbar-info">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(201,168,76,0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    영업 리스트 &nbsp;<span class="sbar-cnt" id="sc">0</span>개 저장됨
+  </div>
+  <div class="sbar-actions">
+    <button class="sbar-btn sbar-csv" onclick="dlSales()">CSV 내보내기</button>
+    <button class="sbar-btn sbar-clr" onclick="clearSales()">초기화</button>
+  </div>
+</div>
+
+<script>
+/* ── Stars canvas ── */
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const stars=Array.from({length:120},()=>({
+    x:Math.random(),y:Math.random()*0.6,
+    r:Math.random()*1.2+.3,
+    o:Math.random()*.7+.2,
+    sp:Math.random()*.5+.5
+  }));
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+    stars.forEach(s=>{
+      const pulse=Math.sin(t*s.sp+s.x*10)*.25+.75;
+      ctx.beginPath();
+      ctx.arc(s.x*c.width,s.y*c.height,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.o*pulse})`;
+      ctx.fill();
+    });
+    t+=.008;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── 지역 데이터 ── */
+const GEO={
+  '서울':{'강남구':['개포동','논현동','대치동','도곡동','삼성동','세곡동','수서동','압구정동','역삼동','일원동','자곡동','청담동','포이동'],'서초구':['내곡동','반포동','방배동','서초동','신원동','양재동','우면동','원지동','잠원동'],'송파구':['가락동','거여동','마천동','문정동','방이동','삼전동','석촌동','송파동','신천동','오금동','위례동','잠실동','장지동','풍납동'],'강동구':['강일동','고덕동','길동','둔촌동','명일동','상일동','성내동','암사동','천호동'],'마포구':['공덕동','대흥동','도화동','동교동','망원동','상수동','서교동','성산동','신수동','아현동','연남동','염리동','용강동','합정동'],'용산구':['동빙고동','서빙고동','이촌동','이태원동','청암동','한남동','후암동'],'중구':['광희동','남산동','다동','묵정동','신당동','을지로동','장충동','황학동'],'종로구':['가회동','견지동','계동','관훈동','교남동','낙원동','돈의동','동숭동','명륜동','삼청동','숭인동','안국동','연건동','청운동','체부동','혜화동'],'성동구':['금호동','마장동','사근동','성수동','옥수동','용답동','왕십리동','응봉동','행당동'],'광진구':['광장동','구의동','군자동','능동','자양동','중곡동','화양동'],'동대문구':['답십리동','신설동','용두동','이문동','장안동','전농동','제기동','청량리동','회기동'],'중랑구':['망우동','면목동','묵동','상봉동','신내동'],'성북구':['길음동','돈암동','동선동','보문동','삼선동','석관동','성북동','장위동','정릉동','종암동','하월곡동'],'강북구':['미아동','번동','수유동','우이동'],'도봉구':['도봉동','방학동','쌍문동','창동'],'노원구':['공릉동','상계동','월계동','중계동','하계동'],'은평구':['갈현동','구산동','녹번동','대조동','불광동','수색동','신사동','역촌동','응암동','진관동'],'서대문구':['남가좌동','냉천동','대현동','북가좌동','연희동','천연동','충현동','홍은동','홍제동'],'강서구':['가양동','개화동','공항동','등촌동','마곡동','방화동','발산동','염창동','화곡동'],'양천구':['목동','신월동','신정동'],'구로구':['가리봉동','개봉동','고척동','구로동','궁동','신도림동','오류동','온수동'],'금천구':['가산동','독산동','시흥동'],'영등포구':['당산동','대림동','도림동','문래동','신길동','양평동','여의도동','영등포동'],'동작구':['노량진동','대방동','동작동','본동','사당동','상도동','신대방동','흑석동'],'관악구':['낙성대동','남현동','봉천동','서원동','신림동']},
+  '경기도':{'수원시':['영통구','팔달구','장안구','권선구','광교동','영통동','매탄동','원천동','망포동','인계동','권선동','세류동','연무동'],'성남시':['분당구','수정구','중원구','정자동','서현동','야탑동','이매동','수내동','미금동','구미동','판교동','백현동','운중동','삼평동'],'용인시':['수지구','기흥구','처인구','죽전동','동천동','풍덕천동','상현동','성복동','영덕동','보라동','구갈동','신갈동'],'고양시':['일산동구','일산서구','덕양구','장항동','중산동','마두동','백석동','식사동','주엽동','탄현동','대화동','화정동','행신동'],'화성시':['동탄동','남양읍','향남읍','봉담읍'],'안산시':['단원구','상록구','고잔동','원곡동','선부동','본오동','사동'],'남양주시':['다산동','별내동','도농동','금곡동','진접읍','화도읍','오남읍'],'안양시':['동안구','만안구','평촌동','범계동','비산동','호계동','안양동','박달동'],'평택시':['평택동','안중읍','팽성읍','청북읍'],'시흥시':['대야동','신천동','은행동','정왕동','목감동'],'파주시':['금촌동','문산읍','운정동','교하동'],'김포시':['사우동','구래동','마산동','풍무동','고촌읍'],'광명시':['광명동','소하동','철산동','하안동'],'광주시':['경안동','역동','오포읍','초월읍'],'하남시':['감북동','감이동','감일동','교산동','당정동','대청동','덕풍동','망월동','미사동','상산곡동','선동','신장동','위례동','이성동','창우동','초이동','초일동','춘궁동','풍동','풍산동','하산곡동','학암동','항동'],'군포시':['금정동','당동','부곡동','산본동'],'오산시':['갈곶동','궐동','오산동','원동'],'이천시':['단월동','관고동','부발읍','마장면'],'양주시':['회천동','덕계동','백석읍'],'구리시':['교문동','수택동','인창동','토평동'],'의왕시':['내손동','오전동','왕곡동'],'의정부시':['가능동','녹양동','민락동','신곡동','용현동'],'부천시':['소사동','원미동','중동','상동','역곡동','오정동'],'포천시':['포천동','신읍동','군내면'],'안성시':['공도읍','당왕동'],'여주시':['여주동','점동면'],'동두천시':['동두천동','생연동'],'가평군':['가평읍','청평면'],'연천군':['연천읍','전곡읍'],'양평군':['양평읍','양서면']},
+  '인천':{'중구':['신포동','신흥동','항동','운북동','을왕동'],'동구':['만석동','송현동','송림동','창영동'],'미추홀구':['주안동','용현동','학익동','도화동','숭의동'],'연수구':['동춘동','송도동','연수동','옥련동','청학동'],'남동구':['간석동','구월동','논현동','만수동','서창동'],'부평구':['갈산동','구산동','부평동','산곡동','삼산동','청천동'],'계양구':['계산동','박촌동','임학동','효성동'],'서구':['가정동','검암동','공촌동','연희동','원당동'],'강화군':['강화읍','내가면','선원면','교동면'],'옹진군':['북도면','영흥면','자월면']},
+  '부산':{'중구':['광복동','남포동','동광동','부평동','신창동','영주동'],'서구':['남부민동','동대신동','부민동','서대신동'],'동구':['범일동','수정동','좌천동','초량동'],'영도구':['남항동','동삼동','봉래동','청학동'],'부산진구':['개금동','당감동','부전동','양정동','전포동','초읍동','연지동'],'동래구':['낙민동','명장동','명륜동','복천동','수안동','안락동','온천동'],'남구':['대연동','문현동','용당동','용호동'],'북구':['구포동','금곡동','덕천동','만덕동','화명동'],'해운대구':['반송동','반여동','송정동','우동','재송동','좌동','중동'],'사하구':['감천동','괴정동','다대동','당리동','하단동'],'금정구':['구서동','금사동','남산동','부곡동','서동','장전동'],'강서구':['강동동','눌차동','대저동','명지동','녹산동'],'연제구':['거제동','연산동'],'수영구':['광안동','남천동','망미동','민락동','수영동'],'사상구':['감전동','덕포동','모라동','삼락동','엄궁동'],'기장군':['기장읍','일광면','장안읍','정관읍']},
+  '대구':{'중구':['계산동','남산동','대봉동','동산동','삼덕동','수창동'],'동구':['검사동','공산동','방촌동','안심동','지저동'],'서구':['내당동','비산동','원대동','중리동'],'남구':['대명동','봉덕동','이천동'],'북구':['검단동','관음동','구암동','복현동','산격동','침산동','태전동'],'수성구':['고산동','매호동','범어동','사월동','시지동','신매동','연호동','지산동','청호동','파동','황금동','만촌동'],'달서구':['감삼동','대곡동','두류동','본동','본리동','상인동','송현동','월성동','이곡동','장기동'],'달성군':['가창면','구지면','논공읍','다사읍','옥포읍','유가읍','현풍읍','화원읍']},
+  '대전':{'동구':['가양동','낭월동','대동','삼성동','성남동','용운동','인동'],'중구':['대사동','목동','선화동','은행동','오류동','태평동'],'서구':['가수원동','관저동','둔산동','도마동','월평동','정림동','탄방동'],'유성구':['관평동','구암동','노은동','반석동','봉명동','어은동','지족동','문지동'],'대덕구':['대화동','목상동','신탄진동','오정동','중리동']},
+  '광주':{'동구':['계림동','궁동','남동','대인동','충장로'],'서구':['금호동','농성동','내방동','상무동','쌍촌동','치평동','화정동'],'남구':['구동','방림동','봉선동','월산동','진월동'],'북구':['각화동','두암동','문흥동','삼각동','신안동','용봉동','일곡동','임동'],'광산구':['덕남동','비아동','수완동','신창동','월곡동','하남동']},
+  '울산':{'중구':['교동','남외동','다운동','반구동','성안동','유곡동'],'남구':['달동','무거동','삼산동','신정동','야음동','옥동'],'동구':['미포동','방어동','서부동','전하동','화정동'],'북구':['강동동','구유동','상안동','송정동','어물동','양정동'],'울주군':['범서읍','삼동면','서생면','온산읍','온양읍','언양읍','청량읍']},
+  '세종':{'세종시':['고운동','나성동','다정동','도담동','보람동','새롬동','소담동','아름동','어진동','종촌동','한솔동','조치원읍']},
+  '강원도':{'춘천시':['교동','남춘천동','소양동','약사동','온의동','후평동'],'원주시':['개운동','관설동','단구동','단계동','명륜동','반곡동','봉산동','우산동'],'강릉시':['강문동','교동','내곡동','명주동','병산동','포남동'],'속초시':['교동','금호동','노학동','대포동','조양동']},
+  '충청북도':{'청주시':['가경동','강서동','내덕동','봉명동','사창동','성화동','용암동','율량동','흥덕동','상당구','서원구','청원구'],'충주시':['교현동','달천동','문화동','성서동','연수동'],'제천시':['고암동','남현동','동현동','명동','모산동']},
+  '충청남도':{'천안시':['동남구','서북구','불당동','두정동','성정동','신방동','신부동','원성동','쌍용동'],'아산시':['모종동','배방읍','신창면','온양동','탕정면'],'공주시':['금흥동','반죽동','봉황동','산성동','웅진동'],'논산시':['강경읍','논산동','취암동'],'당진시':['당진동','읍내동','합덕읍']},
+  '전라북도':{'전주시':['완산구','덕진구','효자동','인후동','송천동','삼천동','팔복동','진북동','중화산동'],'익산시':['남중동','동산동','마동','어양동','영등동','팔봉동'],'군산시':['나운동','미룡동','소룡동','수송동','지곡동']},
+  '전라남도':{'순천시':['연향동','왕지동','장천동','풍덕동','행동'],'여수시':['돌산읍','문수동','미평동','오림동','학동'],'목포시':['금화동','대성동','산정동','용당동','죽교동']},
+  '경상북도':{'포항시':['남구','북구','대잠동','상대동','양학동','오천읍','용흥동','죽도동','지곡동'],'경주시':['동천동','보문동','성동동','황성동'],'구미시':['공단동','구평동','도량동','봉곡동','사곡동','신평동']},
+  '경상남도':{'창원시':['성산구','의창구','마산합포구','마산회원구','진해구','상남동','중앙동','봉곡동'],'진주시':['가좌동','강남동','망경동','중안동','평거동','초전동'],'김해시':['내외동','부원동','삼방동','삼계동','장유동'],'양산시':['다방동','물금읍','소주동','웅상읍']},
+  '제주도':{'제주시':['건입동','구좌읍','노형동','도남동','봉개동','삼도동','연동','용담동','이도동','일도동','조천읍','한경면','한림읍','아라동','외도동','화북동'],'서귀포시':['강정동','대정읍','대천동','동홍동','성산읍','서홍동','안덕면','중문동','표선면','호근동','남원읍']},
+};
+
+/* datalist */
+(function(){
+  const dl=document.getElementById('dl-region');
+  for(const[,sigus]of Object.entries(GEO))
+    for(const[sg,dongs]of Object.entries(sigus)){
+      [sg,...dongs.map(d=>`${sg} ${d}`)].forEach(v=>{const o=document.createElement('option');o.value=v;dl.appendChild(o);});
+    }
+})();
+
+/* ── 상태 ── */
+const PER=10;
+const S={kw:'',rows:[],details:{},sales:[],page:1,totalPages:1,totalCount:0,nextKakaoPage:1,isEnd:false,max:100};
+const SK='lfSales';
+try{S.sales=JSON.parse(localStorage.getItem(SK)||'[]');}catch{}
+updateSBar();
+
+/* ── 이벤트 ── */
+document.getElementById('btn-go').addEventListener('click',search);
+['inp-cat','inp-cat2','inp-region'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('keydown',e=>e.key==='Enter'&&search());
+});
+
+/* ── 모드 전환 ── */
+function toCustom(){document.getElementById('dd-mode').style.display='none';document.getElementById('custom-mode').style.display='';document.getElementById('inp-region').focus();}
+function toDropdown(){document.getElementById('custom-mode').style.display='none';document.getElementById('dd-mode').style.display='';}
+
+/* ── 캐스케이드 ── */
+function onSido(){
+  const s1=document.getElementById('sel1').value;
+  const sel2=document.getElementById('sel2'),sel3=document.getElementById('sel3');
+  sel2.innerHTML='<option value="">선택</option>';sel3.innerHTML='<option value="">선택</option>';sel3.disabled=true;
+  if(!s1||!GEO[s1]){sel2.disabled=true;return;}
+  sel2.disabled=false;
+  Object.keys(GEO[s1]).forEach(sg=>{const o=document.createElement('option');o.value=sg;o.textContent=sg;sel2.appendChild(o);});
+}
+function onSigu(){
+  const s1=document.getElementById('sel1').value,s2=document.getElementById('sel2').value;
+  const sel3=document.getElementById('sel3');
+  sel3.innerHTML='<option value="">선택</option>';
+  if(!s1||!s2||!GEO[s1]?.[s2]){sel3.disabled=true;return;}
+  sel3.disabled=false;
+  GEO[s1][s2].forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel3.appendChild(o);});
+}
+function onCat(v){const el=document.getElementById('inp-cat');el.style.display=v==='__c__'?'':'none';if(v==='__c__'){el.value='';el.focus();}}
+function onCat2(v){const el=document.getElementById('inp-cat2');el.style.display=v==='__c__'?'':'none';if(v==='__c__'){el.value='';el.focus();}}
+
+/* ── 입력값 읽기 ── */
+function getRegion(){
+  if(document.getElementById('custom-mode').style.display!=='none')return document.getElementById('inp-region').value.trim();
+  const s2=document.getElementById('sel2').value,s3=document.getElementById('sel3').value,s1=document.getElementById('sel1').value;
+  if(s2&&s3)return`${s2} ${s3}`;if(s2)return s2;return s1;
+}
+function getCat(){
+  const isCustom=document.getElementById('custom-mode').style.display!=='none';
+  const v=isCustom?document.getElementById('sel-cat2').value:document.getElementById('sel-cat').value;
+  const inp=isCustom?document.getElementById('inp-cat2'):document.getElementById('inp-cat');
+  return(!v||v==='__c__')?inp.value.trim():v;
+}
+
+/* ── 검색 ── */
+async function search(){
+  const r=getRegion(),c=getCat();
+  if(!r&&!c){showToast('지역 또는 업종을 선택해주세요.');return;}
+  S.kw=[r,c].filter(Boolean).join(' ');
+  S.rows=[];S.details={};S.page=1;S.totalPages=1;S.totalCount=0;S.nextKakaoPage=1;S.isEnd=false;
+  setGoBtn(true);showSkeleton();
+  document.getElementById('top-bar').style.display='none';document.getElementById('pagi').style.display='none';
+  try{await loadBatch();
+    if(!S.rows.length){document.getElementById('results').innerHTML=`<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><h3>검색 결과가 없습니다</h3><p>다른 지역이나 업종으로 검색해보세요</p></div>`;}
+    else{renderPage();renderPagi();document.getElementById('top-bar').style.display='';}
+  }catch(e){showErr(e);}
+  finally{setGoBtn(false);}
+}
+
+/* ── 배치 로드 ── */
+async function loadBatch(){
+  if(S.isEnd||S.rows.length>=S.max)return;
+  const rem=S.max-S.rows.length,pages=Math.min(3,Math.ceil(rem/15));
+  const nums=Array.from({length:pages},(_,i)=>S.nextKakaoPage+i);
+  const resps=await Promise.all(nums.map(p=>apiSearch(S.kw,p).catch(()=>null)));
+  S.nextKakaoPage+=pages;
+  const docs=resps.flatMap(r=>r?.documents||[]);
+  S.isEnd=!docs.length||resps.some(r=>!r||r.meta?.is_end||(r.documents?.length??0)<15);
+  if(S.rows.length===0&&resps[0]?.meta?.total_count)S.totalCount=Math.min(resps[0].meta.total_count,S.max);
+  S.rows.push(...docs.slice(0,rem));
+  S.totalPages=Math.min(10,Math.ceil((S.totalCount||S.rows.length)/PER));
+}
+
+/* ── 페이지 이동 ── */
+async function goToPage(p){
+  if(p<1||p>S.totalPages)return;S.page=p;
+  while(S.rows.length<p*PER&&!S.isEnd){await loadBatch();S.totalPages=Math.min(10,Math.ceil((S.totalCount||S.rows.length)/PER));}
+  renderPage();renderPagi();
+  document.querySelector('.results-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ── 렌더링 ── */
+function renderPage(){
+  const start=(S.page-1)*PER,items=S.rows.slice(start,start+PER);
+  document.getElementById('results').innerHTML='<div class="card-list" id="list"></div>';
+  const list=document.getElementById('list');
+  items.forEach((p,i)=>list.appendChild(makeCard(p,start+i+1)));
+  updateRC();fetchRatings(items);
+}
+function renderPagi(){
+  const pagi=document.getElementById('pagi');
+  if(S.totalPages<=1){pagi.style.display='none';return;}
+  pagi.style.display='';
+  pagi.innerHTML=
+    `<button class="pnav" onclick="goToPage(${S.page-1})" ${S.page<=1?'disabled':''}>◀ 이전</button>`+
+    Array.from({length:S.totalPages},(_,i)=>i+1).map(i=>`<button class="pnum ${i===S.page?'on':''}" onclick="goToPage(${i})">${i}</button>`).join('')+
+    `<button class="pnav" onclick="goToPage(${S.page+1})" ${S.page>=S.totalPages?'disabled':''}>다음 ▶</button>`;
+}
+
+function makeCard(p,n){
+  const el=document.createElement('div');
+  el.className='card';el.id='c-'+p.id;el.dataset.id=p.id;
+  const cat=p.category_name?p.category_name.split(' > ').at(-1):'';
+  const addr=p.road_address_name||p.address_name||'주소 없음';
+  const ph=p.phone||'';
+  const sv=S.sales.some(s=>s.id===p.id);
+  el.innerHTML=`
+    <div class="card-glow"></div>
+    <div class="card-top">
+      <div class="card-num">${n}</div>
+      <div class="card-body">
+        <div class="card-head-row">
+          <div>
+            <span class="place-name">${esc(p.place_name)}</span>
+            ${cat?`&nbsp;<span class="cat-badge">${esc(cat)}</span>`:''}
+          </div>
+          <div class="rating-block" id="r-${p.id}">
+            <span class="r-loading">별점 확인 중...</span>
+          </div>
+        </div>
+        <div class="card-info">
+          <div class="card-info-row">${IPIN}<span>${esc(addr)}</span></div>
+          ${ph?`<div class="card-info-row">${IPH}<span>${esc(ph)}</span></div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="card-divider"></div>
+    <div class="card-actions">
+      ${ph?`<button class="btn-act btn-outline" onclick="doCopy(this,'${ea(ph)}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>전화번호 복사</button>`:''}
+      <button class="btn-act btn-outline" onclick="doCopy(this,'${ea(addr)}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>주소 복사</button>
+      <a class="btn-act btn-ghost" href="${ea(p.place_url)}" target="_blank" rel="noopener"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>카카오맵</a>
+      <button class="btn-act btn-save-act${sv?' on':''}" id="sv-${p.id}" onclick="toggleSave('${p.id}')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="${sv?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        ${sv?'저장됨':'영업 리스트 저장'}
+      </button>
+    </div>`;
+  return el;
+}
+
+/* ── 별점 ── */
+async function fetchRatings(places){
+  for(let i=0;i<places.length;i+=5){await Promise.all(places.slice(i,i+5).map(p=>fetchOneRating(p.id)));if(i+5<places.length)await sleep(250);}
+}
+async function fetchOneRating(id){
+  if(S.details[id]){patchRating(id);return;}
+  const data=await apiDetail(id);const info=data?.basicInfo||{};
+  const score=info.feedback?.scoreAvg??info.score??null;
+  const cnt=info.feedback?.cnt??info.reviewcnt??info.scorecnt??null;
+  S.details[id]={rating:score!==null?parseFloat(score).toFixed(1):null,cnt:cnt!==null?parseInt(cnt,10):null};
+  patchRating(id);
+}
+function patchRating(id){
+  const el=document.getElementById('r-'+id);if(!el)return;
+  const d=S.details[id];if(!d)return;
+  if(d.rating!==null){
+    const full=Math.round(parseFloat(d.rating));
+    el.innerHTML=`<span class="stars">${'★'.repeat(Math.min(full,5))}${'☆'.repeat(Math.max(0,5-full))}</span><span class="r-score">${d.rating}</span>`+(d.cnt!==null?`<span class="r-cnt">&nbsp;(${d.cnt.toLocaleString()}개)</span>`:'');
+  }else{el.innerHTML='';}
+}
+
+/* ── API ── */
+async function apiSearch(kw,page){
+  const r=await fetch(`/api/search?query=${encodeURIComponent(kw)}&page=${page}`);
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||`HTTP ${r.status}`);}
+  return r.json();
+}
+async function apiDetail(id){
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),8000);
+  try{const r=await fetch(`/api/detail/${id}`,{signal:ctrl.signal});clearTimeout(t);return r.ok?r.json():null;}
+  catch{clearTimeout(t);return null;}
+}
+
+/* ── CSV ── */
+function dlCSV(){
+  if(!S.rows.length){showToast('검색 결과가 없습니다.');return;}
+  const hdr=['번호','업체명','카테고리','주소','전화번호','별점','리뷰수','카카오맵'];
+  const data=S.rows.map((p,i)=>{const d=S.details[p.id]||{};return[i+1,p.place_name,p.category_name?p.category_name.split(' > ').at(-1):'',p.road_address_name||p.address_name||'',p.phone||'',d.rating??'',d.cnt??'',p.place_url||''];});
+  saveCsv([hdr,...data],`리드파인더_${S.kw}`);showToast(`✅ ${S.rows.length}개 CSV 저장`);
+}
+
+/* ── 영업 리스트 ── */
+function toggleSave(id){
+  const idx=S.sales.findIndex(s=>s.id===id);
+  if(idx>=0)S.sales.splice(idx,1);
+  else{const p=S.rows.find(r=>r.id===id);const d=S.details[id]||{};if(p)S.sales.push({id,name:p.place_name,cat:p.category_name?p.category_name.split(' > ').at(-1):'',addr:p.road_address_name||p.address_name||'',phone:p.phone||'',rating:d.rating??'',cnt:d.cnt??'',url:p.place_url||'',date:new Date().toLocaleDateString('ko-KR')});}
+  localStorage.setItem(SK,JSON.stringify(S.sales));updateSBar();
+  const btn=document.getElementById('sv-'+id);
+  if(btn){const on=S.sales.some(s=>s.id===id);
+    btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${on?'저장됨':'영업 리스트 저장'}`;
+    btn.classList.toggle('on',on);}
+}
+function dlSales(){
+  if(!S.sales.length){showToast('저장된 항목이 없습니다.');return;}
+  saveCsv([['번호','업체명','카테고리','주소','전화번호','별점','리뷰수','카카오맵','저장일'],...S.sales.map((s,i)=>[i+1,s.name,s.cat,s.addr,s.phone,s.rating,s.cnt,s.url,s.date])],'영업리스트');
+  showToast(`✅ 영업 리스트 ${S.sales.length}개 저장`);
+}
+function clearSales(){
+  if(!S.sales.length)return;if(!confirm(`영업 리스트 ${S.sales.length}개를 초기화할까요?`))return;
+  S.sales=[];localStorage.removeItem(SK);updateSBar();
+  document.querySelectorAll('.btn-save-act.on').forEach(b=>{
+    b.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>영업 리스트 저장`;
+    b.classList.remove('on');});
+  showToast('초기화 완료');
+}
+function updateSBar(){
+  const n=S.sales.length;document.getElementById('sc').textContent=n;
+  document.getElementById('sbar').classList.toggle('on',n>0);
+  document.querySelector('.results-wrap').style.paddingBottom=n>0?'80px':``;
+}
+function updateRC(){
+  const start=(S.page-1)*PER+1,end=Math.min(S.page*PER,S.rows.length),total=S.totalCount>0?S.totalCount:S.rows.length;
+  document.getElementById('rc').innerHTML=`<strong>${start}–${end}</strong> / 총 ${total}개 업체 <span class="rc-kw">${esc(S.kw)}</span>`;
+}
+function setGoBtn(on){['btn-go','btn-go2'].forEach(id=>{const b=document.getElementById(id);if(b){b.disabled=on;b.textContent=on?'검색 중...':'검색하기';}});}
+function showSkeleton(){
+  document.getElementById('results').innerHTML=Array(5).fill(`<div class="sk-card"><div style="display:flex;gap:16px;align-items:flex-start"><div class="sk-line" style="width:32px;height:32px;border-radius:8px;flex-shrink:0"></div><div style="flex:1"><div class="sk-line" style="width:40%;height:16px;margin-bottom:12px"></div><div class="sk-line" style="width:65%;height:12px;margin-bottom:8px"></div><div class="sk-line" style="width:45%;height:12px"></div></div></div></div>`).join('');
+}
+function showErr(e){document.getElementById('results').innerHTML=`<div class="err-card"><b>⚠️ 검색 오류</b>${esc(e.message||String(e))}<br><span style="opacity:.7">${(e.message||'').includes('Failed to fetch')?'서버를 확인하세요 (node server.js)':'잠시 후 다시 시도해주세요'}</span></div>`;}
+let _tt;
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('on'),2600);}
+function saveCsv(rows,name){
+  const csv='﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const a=Object.assign(document.createElement('a'),{href:url,download:`${name}_${new Date().toLocaleDateString('ko-KR').replace(/\.\s*/g,'-').replace(/-$/,'')}.csv`});
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+function doCopy(btn,text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const o=btn.innerHTML;btn.innerHTML='✓ 복사됨';btn.style.cssText='background:#C9A84C;color:#0A0F1E;border-color:#C9A84C;';
+    setTimeout(()=>{btn.innerHTML=o;btn.style.cssText='';},1700);
+  }).catch(()=>showToast(text));
+}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ea(s){return String(s??'').replace(/'/g,'&#39;').replace(/"/g,'&quot;');}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+const IPIN=`<svg class="info-ico" style="width:13px;height:13px;flex-shrink:0;color:rgba(201,168,76,0.55);margin-top:2px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+const IPH=`<svg class="info-ico" style="width:13px;height:13px;flex-shrink:0;color:rgba(201,168,76,0.55);margin-top:2px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 012 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>`;
+</script>
+</body>
+</html>
